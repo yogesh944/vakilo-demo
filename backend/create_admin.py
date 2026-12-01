@@ -1,4 +1,5 @@
 import argparse
+import os
 import sys
 
 # Import all models to configure SQLAlchemy relationships
@@ -51,9 +52,20 @@ def create_or_promote_admin(email: str, password: str | None = None, full_name: 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Create or promote a user to ADMIN in Vakilo")
-    parser.add_argument("--email", default="admin@vakilo.com", help="Admin email address")
-    parser.add_argument("--password", required=True, help="Admin password")
+    parser.add_argument(
+        "--email",
+        default=os.environ.get("ADMIN_EMAIL", "admin@vakilo.com"),
+        help="Admin email address (or set ADMIN_EMAIL)",
+    )
+    parser.add_argument(
+        "--password",
+        default=os.environ.get("ADMIN_PASSWORD"),
+        help="Admin password (or set ADMIN_PASSWORD)",
+    )
     parser.add_argument("--name", default="Vakilo Super Admin", help="Full name of admin")
     args = parser.parse_args()
+
+    if not args.password:
+        parser.error("set ADMIN_PASSWORD or provide --password")
 
     create_or_promote_admin(args.email, args.password, args.name)
