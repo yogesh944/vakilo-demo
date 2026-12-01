@@ -162,11 +162,6 @@ def login_user(
         .first()
     )
 
-    print(f"--> [LOGIN ATTEMPT] incoming_email='{login_data.email}', user_found={user is not None}")
-    if user:
-        pwd_match = verify_password(login_data.password, cast(str, user.hashed_password))
-        print(f"--> [LOGIN ATTEMPT] user_id={user.id}, role={user.role}, is_active={user.is_active}, password_match={pwd_match}, input_len={len(login_data.password)}, input_repr={repr(login_data.password)}")
-
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
